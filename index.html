@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Planner Clínico 2027</title>
+<meta name="theme-color" content="#D0DBE6">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="band"><span class="yr">2027</span><h1>Planner Clínico</h1><button id="out" hidden>Sair</button><div class="seal" id="seal" aria-hidden="true"></div></header>
+<p id="msg" class="msg" role="status" aria-live="polite"></p>
+
+<main class="sheet" id="auth" hidden>
+<h2 class="ttl">Entrar</h2>
+<form id="lf">
+<label for="em">E-mail</label><input id="em" type="email" autocomplete="username" required>
+<label for="pw">Senha</label><input id="pw" type="password" autocomplete="current-password" required minlength="6">
+<p id="aerr" class="err" role="alert"></p>
+<button class="p" type="submit" id="lb">Entrar</button>
+</form>
+<p class="aviso">Acesso restrito. Não registre dados identificáveis de pacientes (nome, CPF, telefone); use iniciais ou códigos.</p>
+</main>
+
+<main class="sheet" id="app" hidden>
+<nav class="bar" aria-label="Navegação por mês">
+<button id="prev" aria-label="Mês anterior">‹</button>
+<strong id="mes" aria-live="polite"></strong>
+<button id="next" aria-label="Próximo mês">›</button>
+<label class="sr" for="sem">Semana</label><select id="sem"></select>
+</nav>
+<section class="bar" aria-label="Filtros">
+<label class="sr" for="q">Buscar</label><input id="q" type="search" placeholder="Buscar por título ou nota">
+<label class="sr" for="cat">Categoria</label><select id="cat"></select>
+<label class="sr" for="st">Status</label>
+<select id="st"><option value="">Todos os status</option><option value="p">Pendentes</option><option value="c">Concluídos</option></select>
+</section>
+<section class="bar" aria-label="Ações">
+<button class="p" id="add">+ Novo item</button>
+<button id="exp">Exportar JSON</button>
+<button id="imp">Importar</button>
+<button id="prt">Imprimir resumo</button>
+<button class="d" id="rst">Apagar tudo</button>
+<input type="file" id="file" accept="application/json,.json" hidden>
+</section>
+<p id="sum" class="sum"></p>
+<div id="list"></div>
+<p class="aviso">Os dados ficam na sua conta Supabase, protegidos por login e RLS. Não registre dados identificáveis de pacientes (nome, CPF, telefone); use iniciais ou códigos.</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dt">
+<form id="fm">
+<h2 id="dt">Novo item</h2>
+<label for="f-t">Título (sem dados identificáveis)</label><input id="f-t" required maxlength="120">
+<label for="f-d">Data</label><input id="f-d" type="date" required min="2027-01-01" max="2027-12-31">
+<label for="f-c">Categoria</label><select id="f-c"></select>
+<label for="f-n">Notas</label><textarea id="f-n" rows="3" maxlength="500"></textarea>
+<div class="bar end"><button type="button" id="cx">Cancelar</button><button class="p" type="submit">Salvar</button></div>
+</form>
+</dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

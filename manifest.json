@@ -1,0 +1,15 @@
+{
+  "name": "Planner Clínico 2027",
+  "short_name": "Planner 2027",
+  "description": "Planejamento clínico e rotina, com dados salvos apenas no navegador.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "lang": "pt-BR",
+  "background_color": "#FAF9F5",
+  "theme_color": "#D0DBE6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
