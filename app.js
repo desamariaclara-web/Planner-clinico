@@ -1,11 +1,11 @@
-(() => {
+ (() => {
 "use strict";
 const T = "planner_items";
 const CATS = ["Atendimento", "Administrativo", "Estudo", "Pessoal"];
 const MN = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
 const WD = ["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"];
 const $ = s => document.querySelector(s), pad = n => String(n).padStart(2, "0");
-const PK = "pc27prefs"; // só preferências visuais (filtros); nunca dados clínicos
+const PK = "pc27prefs";
 let prefs = { cat: "", st: "" };
 try { Object.assign(prefs, JSON.parse(localStorage.getItem(PK))); } catch (e) {}
 const savePrefs = () => { try { localStorage.setItem(PK, JSON.stringify(prefs)); } catch (e) {} };
@@ -84,7 +84,6 @@ function download(name, text) {
   const a = el("a", { href: URL.createObjectURL(new Blob([text], { type: "application/json" })), download: name });
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
-// Aceita o formato do backup atual e o da versão local antiga (cat/date/done)
 function toRows(arr) {
   return arr.filter(i => i && i.title && /^\d{4}-\d{2}-\d{2}$/.test(i.item_date || i.date)).map(i => ({
     user_id: user.id, title: String(i.title).slice(0, 120), item_date: i.item_date || i.date,
@@ -92,13 +91,12 @@ function toRows(arr) {
     status: (i.status === "concluido" || i.done === true) ? "concluido" : "pendente", notes: String(i.notes || "").slice(0, 500) }));
 }
 
-// ---- Autenticação ----
 function showAuth(err) { $("#app").hidden = true; $("#out").hidden = true; $("#auth").hidden = false; $("#aerr").textContent = err || ""; msg(""); $("#list").replaceChildren(); items = []; }
 async function showApp() {
   $("#auth").hidden = true; $("#app").hidden = false; $("#out").hidden = false;
   await migrateLocal(); draw();
 }
-async function migrateLocal() { // versão antiga guardava dados no localStorage: envia para a nuvem e apaga a cópia local
+async function migrateLocal() {
   let old; try { old = JSON.parse(localStorage.getItem("pc27")); } catch (e) { return; }
   if (!old || !Array.isArray(old.items) || !old.items.length) return;
   if (!confirm(`Foram encontrados ${old.items.length} item(ns) salvos neste aparelho pela versão antiga. Enviar para a nuvem e apagar a cópia local?`)) return;
@@ -111,11 +109,14 @@ function init() {
   const cfgOk = typeof SUPABASE_URL !== "undefined" && !/COLE_AQUI/.test(SUPABASE_URL + SUPABASE_ANON_KEY) && window.supabase;
   if (!cfgOk) { showAuth("Configuração pendente: preencha SUPABASE_URL e SUPABASE_ANON_KEY no config.js."); $("#lb").disabled = true; return; }
   sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+  let booted = false;
+  showAuth();
   sb.auth.onAuthStateChange((ev, session) => {
     const uid = session ? session.user.id : null;
-    if (uid === (user && user.id)) return;
+    if (booted && uid === (user && user.id)) return;
+    booted = true;
     user = session ? session.user : null;
-    setTimeout(() => user ? showApp() : showAuth(), 0); // evita chamar a API dentro do callback
+    setTimeout(() => user ? showApp() : showAuth(), 0);
   });
 }
 $("#lf").onsubmit = async e => {
@@ -129,7 +130,6 @@ $("#lf").onsubmit = async e => {
 };
 $("#out").onclick = async () => { await sb.auth.signOut(); };
 
-// ---- Interface ----
 $("#prev").onclick = () => { month = (month + 11) % 12; week = 0; draw(); };
 $("#next").onclick = () => { month = (month + 1) % 12; week = 0; draw(); };
 $("#sem").onchange = e => { week = +e.target.value; draw(); };
